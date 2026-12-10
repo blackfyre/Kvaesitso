@@ -34,8 +34,8 @@ android {
         applicationId = "de.mm20.launcher2.blackfyre"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = System.getenv("VERSION_CODE_OVERRIDE")?.toIntOrNull() ?: 2026091500
-        versionName = "1.41.0"
+        versionCode = System.getenv("VERSION_CODE_OVERRIDE")?.toIntOrNull() ?: 2026120600
+        versionName = "1.42.0"
         signingConfig = signingConfigs.getByName("debug")
     }
 
@@ -124,6 +124,7 @@ dependencies {
     implementation(project(":services:accounts"))
     implementation(project(":data:applications"))
     implementation(project(":data:appshortcuts"))
+    implementation(project(":core:applock"))
     implementation(project(":services:backup"))
     implementation(project(":services:badges"))
     implementation(project(":core:base"))
