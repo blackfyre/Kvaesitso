@@ -1,0 +1,70 @@
+# Fork: builds a signed release APK for a tag such as v1.42.2-mg.1 and publishes it as a GitHub release (Obtainium tracks these).
+name: Release (fork)
+
+on:
+  push:
+    tags:
+      - 'v*-mg.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag against versionName
+        run: |
+          tag="$GITHUB_REF_NAME"
+          base="${tag#v}"; base="${base%%-mg.*}"
+          suffix="-mg.${tag##*-mg.}"
+          version_name=$(sed -n 's/^ *versionName = "\(.*\)"$/\1/p' app/app/build.gradle.kts)
+          if [ "$base" != "$version_name" ]; then
+            echo "::error::Tag $tag does not match versionName $version_name in app/app/build.gradle.kts"
+            exit 1
+          fi
+          echo "VERSION_NAME_SUFFIX=$suffix" >> "$GITHUB_ENV"
+          echo "VERSION_CODE_OVERRIDE=$(date -u +%Y%m%d%H)" >> "$GITHUB_ENV"
+          echo "UPSTREAM_VERSION=$base" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode the keystore
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keystore"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/keystore/keystore.jks"
+
+      - name: Build the release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: ./gradlew :app:app:assembleDefaultRelease
+
+      - name: Verify the signature
+        run: |
+          apk=app/app/build/outputs/apk/default/release/app-default-release.apk
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$apksigner" verify --print-certs "$apk" | tee signer.txt
+          if grep -q "CN=Android Debug" signer.txt; then
+            echo "::error::The APK is signed with a debug key"
+            exit 1
+          fi
+          cp "$apk" "MG-01-Launcher-$GITHUB_REF_NAME.apk"
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "MG-01-Launcher-$GITHUB_REF_NAME.apk" \
+            --title "MG-01 Launcher $GITHUB_REF_NAME" \
+            --notes "MG-01 Launcher, a fork of Kvaesitso $UPSTREAM_VERSION with folders and the Blackfyre theme. Install or update with Obtainium from https://github.com/${{ github.repository }}."

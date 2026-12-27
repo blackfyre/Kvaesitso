@@ -51,6 +51,9 @@ android {
     buildTypes {
         release {
             applicationIdSuffix = ".release"
+            // Fork: GitHub releases (.github/workflows/release-fork.yml) sign with the fork's release key and tag the version.
+            if (System.getenv("KEYSTORE_PASSWORD") != null) signingConfig = signingConfigs.getByName("gh-actions")
+            System.getenv("VERSION_NAME_SUFFIX")?.let { versionNameSuffix = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-A personal fork of Kvaesitso (github.com/MM2-0/Kvaesitso), an Android launcher in Kotlin and Jetpack Compose. The fork is for the owner's use only: not distributed, English only.
+A personal fork of Kvaesitso (github.com/MM2-0/Kvaesitso), an Android launcher in Kotlin and Jetpack Compose. The fork is public at github.com/blackfyre/Kvaesitso and ships signed APKs as GitHub releases, so it installs and updates through Obtainium. English only.
 
 Fork goals:
 
@@ -21,6 +21,14 @@ Planning uses OpenSpec (`openspec/`). Put proposals, specs, designs and tasks th
 - Packaged resources are restricted to English by `androidResources.localeFilters += "en"` in `app/app/build.gradle.kts`; only the default (en-US) resources ship. Translations from Weblate (`core/i18n/src/main/res/values-*`) stay in the tree, to avoid merge conflicts.
 - Weather and other providers that need non-FOSS API keys are out of scope. Do not add keys or repair them.
 - The media widget must keep working (`services/music`: media sessions via `MediaController` and the notification listener in `data/notifications`).
+- Crash reports open an issue on the fork (`CrashReportScreenVM`, one path string), not upstream.
+
+## Releases
+
+- `main` is the release branch. Pushing a tag `v<versionName>-mg.<n>` (for example `v1.42.2-mg.1`) runs `.github/workflows/release-fork.yml`: it fails unless `<versionName>` equals `versionName` in `app/app/build.gradle.kts`, builds `:app:app:assembleDefaultRelease` signed with the fork's release key, and publishes the APK as a GitHub release. Restart `<n>` at 1 after each upstream merge that changes `versionName`.
+- The release key lives in the repository secrets `KEYSTORE` (base64 JKS), `KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`, read by upstream's `gh-actions` signing config. The `release` build type uses it only when `KEYSTORE_PASSWORD` is set (two fork lines), so local release builds stay debug-signed and cannot update a release installed from GitHub.
+- CI sets `versionCode` to the UTC build hour (`YYYYMMDDHH`), above upstream's `YYYYMMDD00`.
+- Upstream's `build-nightly`, `deploy-docs` and `trigger-fdroid-repo-rebuild` workflows are disabled in the fork's Actions settings, not in the files.
 
 ## Decisions
 
