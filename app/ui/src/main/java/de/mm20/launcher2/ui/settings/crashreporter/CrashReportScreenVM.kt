@@ -33,7 +33,7 @@ class CrashReportScreenVM : ViewModel() {
         val url = Uri.Builder()
             .scheme("https")
             .authority("github.com")
-            .path("MM2-0/Kvaesitso/issues/new")
+            .path("blackfyre/Kvaesitso/issues/new") // Fork: crash reports go to the fork, not upstream
             .appendQueryParameter("template", "99-crash-report.yml")
             .appendQueryParameter("title", title)
             .appendQueryParameter("stacktrace", stacktrace)
