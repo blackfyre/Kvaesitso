@@ -32,6 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
@@ -150,6 +152,8 @@ fun TagItemGridPopup(
     LaunchedEffect(tag) { viewModel.init(tag, 0) }
     val items by viewModel.items.collectAsState()
     val sheetManager = LocalBottomSheetManager.current
+    // Close once the launcher leaves the screen, so a folder an item launched from is closed on return.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { onDismiss() }
 
     AnimatedVisibility(
         show,
