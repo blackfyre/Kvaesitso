@@ -296,3 +296,5 @@ fabric.properties
 .idea/studiobot.xml
 
 .kotlin
+# Fork: CodeGraph index
+.codegraph/
